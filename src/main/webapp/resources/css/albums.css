@@ -226,19 +226,18 @@
     }
 }
 
-
 .album-view-form {
-    
+
     .placeholder {
         text-align: center;
         padding: 12px;
     }
-    
+
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-content: center;
-    
+
     .carousel-controls-wrapper {
         display: flex;
         justify-content: center;

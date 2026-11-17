@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <label class="tooltip">
+        Controls
+        <div class="tooltip-text">
+            x / ESC - skip
+            1-5 - rate 1-5
+            arrows left/right - go to previous/next
+        </div>
+    </label>
+
+    <div id="fullscreen-wrapper">
+        <h:form id="rating-form" class="album-view-form rating-form">
+            <p:remoteCommand name="ratePhoto"
+                             action="#{tableAlbumsBean.rateCurrentPhoto}"
+                             process="@this"
+                             update="@none"
+                             oncomplete="PF('photoGallery').next()" />
+            
+            <!-- TODO add alt img descriptions for accessibility -->
+            <div class="card">
+                <p:galleria id="galleria"
+                            widgetVar="photoGallery"
+                            value="#{tableAlbumsBean.selectedAlbum.photos}"
+                            var="photo" numVisible="5"
+                            thumbnailsPosition="left"
+                            responsiveOptions="#{ratingViewBean.responsiveOptions1}" >
+
+                    <p:graphicImage value="#{'documentfiles'.concat(photo.photo.relativePathFromRoot)}" 
+                                    alt="#{photo.photo.description}"
+                                    style="width: 100%; display: block"/>
+                    <f:facet name="thumbnail">
+                        <p:graphicImage value="#{'documentfiles'.concat(photo.photo.pathToThumbail)}"
+                                        alt="#{photo.photo.description}"
+                                        style="width: 100%; display: block"/>
+                    </f:facet>
+                </p:galleria>
+                
+                <div class="photo-rating-controls">
+                    <p:commandButton value="1" type="button"
+                                     onclick="submitRating(1)" />
+                    <p:commandButton value="2" type="button"
+                                     onclick="submitRating(2)" />
+                    <p:commandButton value="3" type="button"
+                                     onclick="submitRating(3)" />
+                    <p:commandButton value="4" type="button"
+                                     onclick="submitRating(4)" />
+                    <p:commandButton value="5" type="button"
+                                     onclick="submitRating(5)" />
+                </div>
+
+                <p:remoteCommand name="rateCurrentPhoto"
+                                 action="#{tableAlbumsBean.rateCurrentPhoto}"
+                                 process="@this" />
+            </div>
+        </h:form>
+    </div>
+    <h:outputScript name="js/rating.js" />
+    
+</ui:composition>

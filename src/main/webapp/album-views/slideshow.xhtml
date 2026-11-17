@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <label class="tooltip">
+        Controls
+        <div class="tooltip-text">
+            x / ESC - skip
+            1-5 - rate 1-5
+            arrows left/right - go to previous/next
+        </div>
+    </label>
+
+    <div id="fullscreen-wrapper">
+        <h:form id="slideshow-form" class="album-view-form slideshow-form">
+            <div class="slideshow-controls">
+                <button type="button" id="prevBtn" onclick="prevPhoto();">‹ Back</button>
+                <button type="button" id="autoBtn" onclick="toggleAuto();">▶ Auto</button>
+                <button type="button" id="nextBtn" onclick="nextPhoto();">Next ›</button>
+                <span id="photoCounter"></span>
+            </div>
+            <div class="photo-stack">
+                <ui:repeat value="#{tableAlbumsBean.selectedAlbum.photos}" var="photo" varStatus="status">
+                    <div class="stack-photo"
+                         data-index="#{status.index}">
+
+                        <p:graphicImage value="#{'documentfiles'.concat(photo.photo.relativePathFromRoot)}" 
+                                        alt="#{photo.photo.description}"/>
+
+                    </div>
+                </ui:repeat>
+            </div>
+            
+        </h:form>
+    </div>
+    <h:outputScript name="js/slideshow.js" />
+
+</ui:composition>

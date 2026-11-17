@@ -2,10 +2,12 @@ package cz.cvut.fel.photomanagement.faces;
 
 import cz.cvut.fel.photomanagement.entities.Album;
 import cz.cvut.fel.photomanagement.entities.AlbumPhoto;
+import cz.cvut.fel.photomanagement.entities.Photo;
 import cz.cvut.fel.photomanagement.faces.model.AlbumPhotoCollection;
 import cz.cvut.fel.photomanagement.faces.util.CyclicIterator;
 import cz.cvut.fel.photomanagement.services.AlbumDatabaseService;
 import cz.cvut.fel.photomanagement.services.FileManager;
+import cz.cvut.fel.photomanagement.services.PhotoDatabaseService;
 import jakarta.annotation.PostConstruct;
 import jakarta.ejb.EJB;
 import jakarta.enterprise.context.SessionScoped;
@@ -21,6 +23,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -40,6 +43,8 @@ public class TableAlbumsBean implements Serializable {
     private static final long serialVersionUID = 1L;
     @EJB
     private AlbumDatabaseService albumDatabaseService;
+    @EJB
+    private PhotoDatabaseService photoDatabaseService;
     @Inject
     private FileManager fileLoader;
     private String photosDirectoryPath;
@@ -55,6 +60,7 @@ public class TableAlbumsBean implements Serializable {
     private Integer importanceIgnore = null;
     private long deletingAlbumId = 0;
     private long deletingPhotoId = 0;
+    private int activeIndex = 0; //index v ramci rating view fotek v selected albu
     private static final Logger log = Logger.getLogger(TableAlbumsBean.class.getName());
 
     public TableAlbumsBean() {
@@ -64,6 +70,39 @@ public class TableAlbumsBean implements Serializable {
     public void initDB() {
         refreshAlbums();
         photosDirectoryPath = fileLoader.getPhotosDirectoryPath();
+    }
+
+    public void rateCurrentPhoto() {
+        Map<String, String> params = FacesContext.getCurrentInstance()
+                .getExternalContext()
+                .getRequestParameterMap();
+
+        int index = Integer.parseInt(params.get("index"));
+        int rating = Integer.parseInt(params.get("rating"));
+
+
+        List<AlbumPhoto> photos = selectedAlbum.getPhotos();
+
+        if (index < 0 || index >= photos.size()) {
+            return;
+        }
+
+        AlbumPhoto ap = photos.get(index);
+        Photo photo = ap.getPhoto();
+
+        log.info(() -> "RATING photo "
+                + photo.toString() + ", with rating " + rating);
+
+        photo.setRating(rating);
+        photoDatabaseService.savePhoto(photo);
+    }
+
+    public void changeActiveIndex() {
+        Map<String, String> params = FacesContext.getCurrentInstance()
+                .getExternalContext()
+                .getRequestParameterMap();
+
+        this.activeIndex = Integer.parseInt(params.get("index"));
     }
 
     public void downloadAlbum() {
