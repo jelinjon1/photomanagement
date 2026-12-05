@@ -22,10 +22,17 @@
                              action="#{tableAlbumsBean.rateCurrentPhoto}"
                              process="@this"
                              update="@none"
-                             oncomplete="PF('photoGallery').next()" />
+                             oncomplete="next()" />
             
             <!-- TODO add alt img descriptions for accessibility -->
             <div class="card">
+                
+                <div id="photo-ratings" style="display:none">
+                    <ui:repeat value="#{tableAlbumsBean.selectedAlbum.photos}" var="photo">
+                        <span data-rating="#{photo.photo.rating}"></span>
+                    </ui:repeat>
+                </div>
+                
                 <p:galleria id="galleria"
                             widgetVar="photoGallery"
                             value="#{tableAlbumsBean.selectedAlbum.photos}"
@@ -44,16 +51,16 @@
                 </p:galleria>
                 
                 <div class="photo-rating-controls">
-                    <p:commandButton value="1" type="button"
-                                     onclick="submitRating(1)" />
-                    <p:commandButton value="2" type="button"
-                                     onclick="submitRating(2)" />
-                    <p:commandButton value="3" type="button"
-                                     onclick="submitRating(3)" />
-                    <p:commandButton value="4" type="button"
-                                     onclick="submitRating(4)" />
-                    <p:commandButton value="5" type="button"
-                                     onclick="submitRating(5)" />
+                    <p:commandButton value="1" class="rating-1 rating-button" 
+                                     type="button" onclick="submitRating(1)" />
+                    <p:commandButton value="2" class="rating-2 rating-button" 
+                                     type="button" onclick="submitRating(2)" />
+                    <p:commandButton value="3" class="rating-3 rating-button" 
+                                     type="button" onclick="submitRating(3)" />
+                    <p:commandButton value="4" class="rating-4 rating-button" 
+                                     type="button" onclick="submitRating(4)" />
+                    <p:commandButton value="5" class="rating-5 rating-button" 
+                                     type="button" onclick="submitRating(5)" />
                 </div>
 
                 <p:remoteCommand name="rateCurrentPhoto"

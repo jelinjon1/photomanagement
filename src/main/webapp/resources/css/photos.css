@@ -33,14 +33,14 @@
         border-radius: 4px;
         
         cursor: pointer;
-        background-color: var(--dark-green);
+        background-color: var(--primary);
         text-decoration: none;
         font-family: "Times New Roman", Times, serif;
         color: var(--text-accent-color);
         font-size: 1em;
         
         &:hover {
-            background-color: var(--light-green);
+            background-color: var(--sidebar-accent);
             box-shadow: 0 4px 8px 0 var(--shadow-primary-color), 0 6px 20px 0 var(--shadow-primary-color);
         }
     }
@@ -52,16 +52,16 @@
         cursor: pointer;
 
         .ui-slider-range {
-            background-color: var(--dark-green);
+            background-color: var(--primary);
         }
 
         .ui-slider-handle {
-            border-color: var(--light-green);
+            border-color: var(--sidebar-accent);
             box-shadow: 0px 4px 8px var(--slider-default-shadow-color);
 
             &:hover {
-                border-color: var(--light-green);
-                background-color: var(--light-green);
+                border-color: var(--sidebar-accent);
+                background-color: var(--sidebar-accent);
                 box-shadow: 0px 4px 8px var(--slider-hover-shadow-color);
             }
         }
@@ -79,20 +79,22 @@
     
     .ui-chkbox .ui-chkbox-box {
         &.ui-state-default {
-            border-color: var(--light-gray);
+            border-color: var(--border);
             
             &.ui-state-hover {
-                border-color: var(--gray);
+                /*TODO redo*/
+                border-color: var(--border);
             }
         }
         
         &.ui-state-active {
-            background-color: var(--dark-green);
-            border-color: var(--light-gray);
+            background-color: var(--primary);
+            border-color: var(--border);
             
             &.ui-state-hover {
-                background-color: var(--light-green);
-                border-color: var(--gray);
+                background-color: var(--sidebar-accent);
+                /*TODO redo*/
+                border-color: var(--border);
             }
         }
         
@@ -129,7 +131,7 @@ table {
         border: none;
     }
     & thead {
-        border-bottom: 1px solid var(--black);
+        border-bottom: 1px solid var(--border);
     }
 }
 

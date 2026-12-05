@@ -23,6 +23,7 @@
                 <button type="button" id="autoBtn" onclick="toggleAuto();">▶ Auto</button>
                 <button type="button" id="nextBtn" onclick="nextPhoto();">Next ›</button>
                 <span id="photoCounter"></span>
+                <button type="button" id="resetBtn" onclick="initSlideshow();">Reset</button>
             </div>
             <div class="photo-stack">
                 <ui:repeat value="#{tableAlbumsBean.selectedAlbum.photos}" var="photo" varStatus="status">

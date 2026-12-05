@@ -43,6 +43,7 @@ function render() {
     document.getElementById('nextBtn').disabled = currentPhotoIndex >= photos.length;
     document.getElementById('photoCounter').textContent = 
             `${currentPhotoIndex} / ${photos.length}`;
+    document.getElementById('resetBtn').disabled = currentPhotoIndex == 0;
 }
 
 function nextPhoto() {
@@ -116,7 +117,7 @@ function initSlideshow() {
     render();
 }
 
-// Re-initialize whenever a new .photo-stack shows up (tab load, AJAX update, etc.).
+
 let currentStack = null;
 
 function checkForSlideshow() {
@@ -132,37 +133,3 @@ new MutationObserver(checkForSlideshow).observe(document.body, {
     subtree: true
 });
 checkForSlideshow();
-
-// TODO LEGACY, remove later
-function dropNextPhoto() {
-    const photos = document.querySelectorAll('.photo-stack .stack-photo');
-
-    if (currentPhotoIndex >= photos.length) {
-        return;
-    }
-
-    const photo = photos[currentPhotoIndex];
-
-    const x = Math.random() * 100 - 50;
-    const y = Math.random() * 80 - 40;
-    const rotation = Math.random() * 20 - 10;
-
-    photo.style.setProperty('--x', `${x}px`);
-    photo.style.setProperty('--y', `${y}px`);
-    photo.style.setProperty('--rotation', `${rotation}deg`);
-    
-    // each photo, its own landing spot and angle
-    photo.style.setProperty('--x', `${randomBetween(-130, 130)}px`);
-    photo.style.setProperty('--y', `${randomBetween(-80, 80)}px`);
-    photo.style.setProperty('--rotation', `${randomBetween(-12, 12)}deg`);
-    photo.style.setProperty('--start-rotation', `${randomBetween(-30, 30)}deg`);
-    
-    void photo.offsetWidth;
-
-    // Trigger the animation.
-    photo.classList.add('falling');
-
-    currentPhotoIndex++;
-}
-
-

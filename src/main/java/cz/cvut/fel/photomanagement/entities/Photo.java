@@ -45,7 +45,19 @@ public class Photo implements Serializable {
     private boolean selected = true;
     private Integer rating = null;
 
+    private double latitude;
+    private double longitude;
+
+//    private int height = 3712;
+//    private int width = 5568;
+
     public Photo() {
+    }
+
+    public double getRatio() {
+        int height = 3712;
+        int width = 5568;
+        return width / (double) height;
     }
 
     public Photo(String fileName, List<String> tags, String description, String localPath) {
@@ -140,10 +152,30 @@ public class Photo implements Serializable {
         this.localPath = localPath;
     }
 
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(double latitude) {
+        if (latitude < -90.0 || latitude > 90.0) {
+            throw new IllegalArgumentException("Latitude out of range " + latitude);
+        }
+        this.latitude = latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(double longitude) {
+        if (longitude < -90.0 || longitude > 90.0) {
+            throw new IllegalArgumentException("Longitude out of range " + longitude);
+        }
+        this.longitude = longitude;
+    }
+
     @Override
     public String toString() {
         return "Photo{" + "id=" + id + ", fileName=" + fileName + ", localPath=" + localPath + ", tags=" + tags + ", description=" + description + ", taken=" + taken + ", selected=" + selected + ", rating=" + rating + '}';
     }
-
-
 }

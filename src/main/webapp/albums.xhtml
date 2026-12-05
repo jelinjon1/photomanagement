@@ -6,11 +6,14 @@ Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Html.html to edit thi
 -->
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
-      xmlns:f="jakarta.faces.core">
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces">
     <h:head>
         <title>Albums</title>
         <link rel="icon" type="image/png" href="#{resource['icons/photomanagement.png']}"></link>
         <h:outputStylesheet name="css/main.css" />
+        <h:outputStylesheet name="css/albums-list.css" />
     </h:head>
     <h:body>
         <div class="banner header">
@@ -56,6 +59,8 @@ Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Html.html to edit thi
                         <f:param name="path" value="" />
                     </h:link>
                 </li>
+                <li><a id="map-link" href="map.xhtml">Map</a></li>
+                
                 <li class="float-right">
                     <h:outputText rendered="#{request.userPrincipal.name != null}" 
                                   class="topnav-label"
@@ -91,48 +96,49 @@ Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Html.html to edit thi
                                  id="newalbum-button"
                                  action="#{tableAlbumsBean.createAlbum}"
                                  rendered="#{request.isUserInRole('admin')}"/>
-                <h:dataTable id="albumtable" value="#{tableAlbumsBean.albumsDataModel}" var="album">
-                    <h:column>
-                        <f:facet name="header">Title</f:facet>
-                        <h:link value="#{album.name}"
-                                outcome="albums-detail">
-                            <f:param name="album" value="#{album.id}" />
-                        </h:link>
-                    </h:column>
-                    <h:column>
-                        <f:facet name="header">Description</f:facet>
-                            #{album.description}
-                    </h:column>
-                    <h:column>
-                        <f:facet name="header">No. of files</f:facet>
-                            #{album.photos.size()}
-                    </h:column>
-                    <h:column>
-                        <f:facet name="header">Created</f:facet>
-                            #{album.created}
-                    </h:column>
-                    <h:column>
-                        <f:facet name="header">Last edited</f:facet>
-                            #{album.lastEdited}
-                    </h:column>
-                    <h:column rendered="#{request.isUserInRole('admin')}" class="action-column-cell">
-                        <f:facet name="header">Action</f:facet>
-                        <h:commandButton rendered="#{tableAlbumsBean.deletingAlbumId != album.id}"
-                                         class="delete"
-                                         value="DELETE"
-                                         action="#{tableAlbumsBean.setDeletingAlbumId(album.id)}"/>
+                
+                <div class="album-grid">
+                    <ui:repeat value="#{tableAlbumsBean.albumsDataModel}" var="album">
+                        <div class="album-tile">
 
-                        <h:commandButton rendered="#{tableAlbumsBean.deletingAlbumId == album.id}" 
-                                         class="cancel"
-                                         value="CANCEL"
-                                         action="#{tableAlbumsBean.setDeletingAlbumId(0)}"/>
+                            <h:link outcome="albums-detail" styleClass="album-thumbs">
+                                <f:param name="album" value="#{album.id}" />
+                                <ui:repeat value="#{album.photos}" var="photo" begin="0" end="4">
+                                    <div class="photo-print">
+                                        <p:graphicImage value="#{'documentfiles'.concat(photo.photo.pathToThumbail)}"
+                                            alt="#{photo.photo.description}" />
+                                    </div>
+                                </ui:repeat>
+                            </h:link>
 
-                        <h:commandButton rendered="#{tableAlbumsBean.deletingAlbumId == album.id}" 
-                                         class="confirm"
-                                         value="CONFIRM"
-                                         action="#{tableAlbumsBean.deleteAlbum}"/>
-                    </h:column>
-                </h:dataTable>
+                            <div class="album-info">
+                                <h:link value="#{album.name}" outcome="albums-detail" styleClass="album-title">
+                                    <f:param name="album" value="#{album.id}" />
+                                </h:link>
+                                <div class="album-meta">
+                                    #{album.photos.size()} files · #{album.lastEdited}
+                                </div>
+                                <div class="album-desc">#{album.description}</div>
+                            </div>
+
+                            <h:panelGroup layout="block" styleClass="album-actions"
+                                          rendered="#{request.isUserInRole('admin')}">
+                                <h:commandButton rendered="#{tableAlbumsBean.deletingAlbumId != album.id}"
+                                                 styleClass="delete" value="DELETE"
+                                                 action="#{tableAlbumsBean.setDeletingAlbumId(album.id)}"/>
+                                <h:commandButton rendered="#{tableAlbumsBean.deletingAlbumId == album.id}"
+                                                 styleClass="cancel" value="CANCEL"
+                                                 action="#{tableAlbumsBean.setDeletingAlbumId(0)}"/>
+                                <h:commandButton rendered="#{tableAlbumsBean.deletingAlbumId == album.id}"
+                                                 styleClass="confirm" value="CONFIRM"
+                                                 action="#{tableAlbumsBean.deleteAlbum}"/>
+                            </h:panelGroup>
+                        </div>
+                    </ui:repeat>
+                </div>
+
+
+
             </h:form>
         </div>
         <div class="banner footer">

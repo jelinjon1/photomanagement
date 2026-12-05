@@ -119,8 +119,6 @@
     --gray: #424242;
     --light-gray: lightgray;
     --black: black;
-    --cancel-button-color: darkred;
-    --cancel-button-accent-color: lightcoral;
     --confirm-button-color: #306000;
     --text-primary-color: black;
     --text-accent-color: white;
@@ -211,19 +209,22 @@ svg {
     }
 }
 
-html, body {
-    color: var(--black);
+html, body {    
+    background-color: var(--background);
+    color: var(--foreground);
+    border-color: var(--border);
     margin: 0px;
-    background-color: var(--lightest-green);
     height: 100%;
+    width: 100vw;
+    overflow-x: hidden;
     display: flex;
     flex-direction: column;
 }
 
 .banner {
-    color: var(--text-accent-color);
+    background-color: var(--background);
+    color: var(--background-foreground);
     text-align: center;
-    background-color: var(--brown);
     min-width: 500px;
     
     a {
@@ -231,7 +232,7 @@ html, body {
         align-content: center;
         justify-content: center;
         gap: 16px;
-        color: var(--text-accent-color);
+        color: var(--background-foreground);
         text-decoration: none;
     }
     
@@ -261,43 +262,52 @@ html, body {
     margin-bottom: 20px;
     flex: 1;
 }
+
 .topnav {
-  list-style-type: none;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background-color: var(--dark-green);
-  min-width: 455px;
-   
-  .float-right {
-      float: right;
-  }
+    background-color: var(--sidebar);
+    list-style-type: none;
+    margin: 0;
+    overflow: hidden;
   
-  li {
-    float: left;
+    min-width: 455px;
+    border-bottom: 2px solid var(--border);
+    gap: 8px;
+    /*padding: 0px 8px;*/
+    padding: 8px; /* TODO rethink */
+   
+    .float-right {
+        float: right;
+    }
+  
+    li {
+        margin-right: 8px;
+        float: left;
+    }
     
     a, span {
         display: block;
-        color: var(--text-accent-color);
+        color: var(--sidebar-foreground);
         text-align: center;
-        padding: 14px 16px;
+        /*padding: 14px 16px;*/
+        padding: 10px 12px;
         text-decoration: none;
+        border-radius: var(--radius);
         
         &:hover {
-            background-color: var(--light-green);
+            background-color: var(--sidebar-accent);
+            color: var(--sidebar-accent-foreground);
             box-shadow: 0 4px 8px 0 var(--shadow-primary-color), 0 6px 20px 0 var(--shadow-primary-color);
         }
         
         &.active {
-            background-color: var(--light-green);
+            background-color: var(--primary);
         }
     }
     
     span {
         margin:0;
-        padding: 12px 16px;
+        padding: 10px 12px;
     }
-  }
 }
 
 table {
@@ -346,7 +356,7 @@ input[type=submit], button, select {
     height: 40px;
     padding: 10px 10px;
     cursor: pointer;
-    border-radius: 4px;
+    border-radius: var(--radius);
     text-decoration: none;
     font-family: "Times New Roman", Times, serif;
     font-size: 1em;
@@ -358,13 +368,13 @@ input[type=submit], button, select {
 }
 
 input[type=submit], button {
-    background-color: var(--dark-green);
+    background-color: var(--primary);
     border: none;
-    color: var(--text-accent-color);
+    color: var(--primary-foreground);
     
     &:disabled {
         background-color: var(--gray);
-        color: var(--text-primary-color);
+        color: var(--primary-foreground);
         cursor: not-allowed;
         box-shadow: none;
         opacity: 0.6;
@@ -374,15 +384,16 @@ input[type=submit], button {
         float: right;
     }
     &.delete, &.cancel {
-        background-color: var(--cancel-button-color);
+        background-color: var(--destructive);
+        color: var(--destructive-foreground);
 
         &:hover {
-            background-color: var(--cancel-button-accent-color);
+            background-color: var(--destructive);
         }
     }
 
     &:hover {
-        background-color: var(--light-green);
+        background-color: var(--sidebar-accent);
         box-shadow: 0 4px 8px 0 var(--shadow-primary-color), 0 6px 20px 0 var(--shadow-primary-color);
     }
 }

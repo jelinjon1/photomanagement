@@ -65,6 +65,8 @@
                         <f:param name="path" value="" />
                     </h:link>
                 </li>
+                <li><a id="map-link" href="map.xhtml">Map</a></li>
+                
                 <li class="float-right">
                     <h:outputText rendered="#{request.userPrincipal.name != null}" 
                                   class="topnav-label"
@@ -116,7 +118,6 @@
                                  action="#{collectionPhotosBean.uploadMultiple}"/>
                 <p:fileUpload value="#{collectionPhotosBean.files}" 
                               id="choose-files-button"
-                              dragDropSupport="true" 
                               mode="simple" 
                               skinSimple="true" 
                               multiple="true"

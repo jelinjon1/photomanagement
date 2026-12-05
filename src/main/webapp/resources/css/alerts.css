@@ -24,8 +24,8 @@
         min-height: 200px;
         min-width: 400px;
         box-sizing: content-box;
-        background-color: var(--light-green);
-        border: 1px solid var(--gray);
+        background-color: var(--sidebar-accent);
+        border: 1px solid var(--border);
         border-radius: 10px;
         box-shadow: 2px 2px 5px #454545;
         transform: scale(0);
@@ -39,7 +39,7 @@
         align-items: center;
         
         .error-field {
-            color: var(--cancel-button-color);
+            color: var(--destructive);
             margin-bottom: 16px;
         }
         

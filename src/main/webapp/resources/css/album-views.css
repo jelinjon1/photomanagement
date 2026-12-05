@@ -4,57 +4,81 @@
 */
 /* tab selector */
 #tab-views {
-    .number-input-wrapper {
-        input {
-            border: 1px solid var(--dark-green);
-            padding: 10px 20px;
-            cursor: pointer;
+    
+    ul.ui-tabs-nav {
+        background-color: var(--sidebar);
+        padding: 8px;
+        gap: 8px;
 
-            border-radius: 4px;
-            text-decoration: none;
-            font-family: "Times New Roman", Times, serif;
-            font-size: 1em;
-            width: 80px;
-        }
-    }
-    
-    
-    ul {
-        padding: 0 0 2px 0;
-        
-        background-color: var(--dark-green);
         li {
-            padding: 0;
             border: none;
-            background-color: var(--dark-green);
-            
+            background-color: var(--sidebar);
+            padding: 0;
+            border-radius: var(--radius);
+
             a {
-                padding: 14px 16px;
+                padding: 10px 12px;
                 text-decoration: none;
                 font-weight: 400;
                 font-family: "Times New Roman", Times, serif;
-                color: var(--text-accent-color);
+                color: var(--sidebar-foreground);
             }
-            
+
             /* active tab */
             &.ui-state-active {
                 border: none;
-                background-color: var(--light-green);
+                background-color: var(--background);
                 box-shadow: none;
             }
             &.ui-state-hover {
+                background-color: var(--sidebar-accent);
+                color: var(--sidebar-accent-foreground);
+
                 border: none;
-                background-color: var(--light-green);
-                box-shadow: 0 4px 8px 0 var(--shadow-primary-color), 0 6px 20px 0 var(--shadow-primary-color);
+                /*box-shadow: 0 4px 8px 0 var(--shadow-primary-color), 0 6px 20px 0 var(--shadow-primary-color);*/
                 a {
-                    
+
                 }
             }
         }
     }
-    
+
     > div {
-        background-color: var(--lightest-green);
+        background-color: var(--background);
+    }
+    
+    .priority-form {
+        .controls {
+            display: flex;
+            flex-direction: row;
+        }
+        
+        .control-block {
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .ui-slider {
+            margin-left: 16px;
+        }
+        
+        .number-input-wrapper {
+            input {
+                border: 1px solid;
+                padding: 10px 10px;
+                cursor: pointer;
+
+                border-radius: 4px;
+                text-decoration: none;
+                text-align: center;
+                font-family: "Times New Roman", Times, serif;
+                font-size: 1em;
+                width: 40px;
+            }
+        }
     }
     
     
@@ -96,7 +120,8 @@
         input[type=submit], button {
             margin-right: 20px;
             
-            background-color: var(--confirm-button-color);
+            /*background-color: var(--confirm-button-color);*/
+            background-color: var(--primary);
             border: none;
             padding: 10px 20px;
             cursor: pointer;
@@ -104,28 +129,28 @@
             border-radius: 4px;
             text-decoration: none;
             font-family: "Times New Roman", Times, serif;
-            color: var(--text-accent-color);
+            color: var(--primary-foreground);
             font-size: 1em;
 
             &:disabled {
-                background-color: var(--gray);
-                color: var(--text-accent-color);
+                background-color: var(--secondary);
+                color: var(--secondary-foreground);
                 cursor: not-allowed;
                 box-shadow: none;
                 opacity: 0.6;
             }
 
             &.delete, &.cancel {
-                background-color: var(--cancel-button-color);
+                background-color: var(--destructive);
                 margin: 0px 10px;
 
                 &:hover {
-                    background-color: var(--cancel-button-accent-color);
+                    background-color: var(--destructive-foreground);
                 }
             }
 
             &:hover {
-                background-color: var(--light-green);
+                background-color: var(--sidebar-accent);
                 box-shadow: 0 4px 8px 0 var(--shadow-primary-color), 0 6px 20px 0 var(--shadow-primary-color);
             }
         }
@@ -327,6 +352,7 @@
             }
 
             .photo-rating-controls {
+                margin-top: 100px;
                 display: flex;
                 justify-content: center;
                 align-items: center;
@@ -340,6 +366,16 @@
                 font-size: 1rem;
                 font-weight: 600;
                 cursor: pointer;
+                
+                background-color: var(--secondary);
+                color: var(--secondary-foreground);
+                border: none;
+            }
+            
+            .rating-button.active-rating {
+                outline: 3px solid var(--ring);
+                outline-offset: 2px;
+                font-weight: bold;
             }
         }
     }

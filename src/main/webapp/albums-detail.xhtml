@@ -5,18 +5,18 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to c
 Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Html.html to edit this template
 -->
 <f:view xmlns="http://www.w3.org/1999/xhtml"
-        xmlns:h="jakarta.faces.html"
-        xmlns:f="jakarta.faces.core"
-        xmlns:ui="jakarta.faces.facelets"
-        xmlns:p="http://primefaces.org/ui"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:p="http://primefaces.org/ui"
         xmlns:c="jakarta.tags.core">
 
     <f:metadata>
         <f:viewParam name="album" value="#{tableAlbumsBean.selectedAlbumId}" />
         <f:event type="preRenderView" listener="#{tableAlbumsBean.loadSelectedAlbum}" />
+        <f:viewParam name="view" value="#{albumViewBean.view}" />
     </f:metadata>
-    
-    
+
     <h:head>
         <title>Albums detail</title>
         <link rel="icon" type="image/png" href="#{resource['icons/photomanagement.png']}"></link>
@@ -59,7 +59,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Html.html to edit thi
                 Photomanagement
             </a>
         </div>
-        
+
         <h:form id="album-detail-navigation-form">
             <ul class="topnav">
                 <li><a id="home-link" href="index.xhtml">Home</a></li>
@@ -69,39 +69,41 @@ Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Html.html to edit thi
                         <f:param name="path" value="" />
                     </h:link>
                 </li>
+                <li><a id="map-link" href="map.xhtml">Map</a></li>
+                
+                
                 <li class="float-right">
                     <h:outputText rendered="#{request.userPrincipal.name != null}"
                                   class="topnav-label"
                                   value="User: #{request.userPrincipal.name}"/>
                 </li>
                 <li class="float-right">
-                    <h:commandLink 
+                    <h:commandLink
                         id="login-link"
                         value="Log in"
-                        action="login.xhtml" 
+                        action="login.xhtml"
                         rendered="#{!request.isUserInRole('admin')}"
-                        />
+                    />
                 </li>
                 <li class="float-right">
-                    <h:commandLink 
+                    <h:commandLink
                         id="logout-link"
                         value="Log out"
                         action="#{logoutBean.logout()}"
                         rendered="#{request.isUserInRole('admin')}"
-                        />
+                    />
                 </li>
             </ul>
         </h:form>
 
         <div class="wrapper">
             <h1>Album</h1>
-            
+
             <div class="album-header">
                 <div class="album-info">
                     <h:outputText value="#{tableAlbumsBean.selectedAlbum.name}" styleClass="album-name" />
                     <h:outputText value="#{tableAlbumsBean.selectedAlbum.description}" styleClass="album-description" />
-                
-               
+
                     <h:form class="album-controls">
                         <h:panelGrid columns="2" styleClass="album-details">
                             <h:outputLabel value="Created:" />
@@ -112,17 +114,19 @@ Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Html.html to edit thi
 
                             <h:outputLabel value="Photos:" />
                             <h:outputText value="#{tableAlbumsBean.selectedAlbum.photos.size()}" />
-                        
+
                             <h:commandButton value="Download" actionListener="#{tableAlbumsBean.downloadAlbum}" />
                         </h:panelGrid>
                     </h:form>
                 </div>
             </div>
-            
-            
-            
         </div>
-        <p:tabView id="tab-views" dynamic="true" cache="true">
+
+        <p:tabView id="tab-views" widgetVar="tabViewWidget" dynamic="true" cache="true" 
+                   activeIndex="#{albumViewBean.activeIndex}">
+            <p:ajax event="tabChange" listener="#{albumViewBean.onTabChange}" 
+                    oncomplete="updateViewUrl()"/>
+
             <p:tab title="Priority">
                 <ui:include src="./album-views/priority.xhtml" />
             </p:tab>
@@ -135,18 +139,18 @@ Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Html.html to edit thi
             <p:tab title="Shuffle">
                 <ui:include src="./album-views/shuffle.xhtml" />
             </p:tab>
-            
+
             <p:tab title="Rating">
                 <ui:include src="./album-views/rating.xhtml" />
             </p:tab>
-            
+
             <p:tab title="Slideshow">
                 <ui:include src="./album-views/slideshow.xhtml" />
             </p:tab>
         </p:tabView>
+        <h:outputScript name="js/album-tabs.js"/>
         <div class="banner footer">
             © 2025 Jonáš Jelínek. This work is licensed under a <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="license noopener">Creative Commons Attribution 4.0 International License</a>.
         </div>
     </h:body>
 </f:view>
-

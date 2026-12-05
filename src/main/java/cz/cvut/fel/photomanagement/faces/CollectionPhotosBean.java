@@ -186,22 +186,21 @@ public class CollectionPhotosBean implements Serializable {
             // verify a file is a photo before proceeding
             if (file.isFile() && isPhoto(file)) {
                 // attemt to load photo data from the database
-                Photo existingPhoto = fileNameMap.get(file.getName());
+                Photo photo = fileNameMap.get(file.getName());
+
+                if (photo == null) {
+                    photo = new Photo(file.getName(), filesPath, extractDate(file));
+                    photoDatabaseService.savePhoto(photo);
+                }
+                photosList.add(photo);
 
                 // if current location is not inside the thumbnails direcotry, attempt to generate a thumbnail for
                 // the image (returns if thumbnails exists)
                 if (!locationIsThumbnailsDirectory) {
-                    managedExecutor.submit(() -> generateThumbnail(file, existingPhoto.getId()));
-                }
-                if (existingPhoto != null) {
-                    photosList.add(existingPhoto);
-                } else {
-                    Photo photo = new Photo(file.getName(), filesPath, extractDate(file));
-                    photoDatabaseService.savePhoto(photo);
-                    photosList.add(photo);
+                    final Long photoId = photo.getId();
+                    managedExecutor.submit(() -> generateThumbnail(file, photoId));
                 }
             }
-
         }
 
         // sort list of photos

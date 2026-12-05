@@ -7,47 +7,50 @@
                 xmlns:ui="jakarta.faces.facelets"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:c="jakarta.tags.core">
-    <h:form id="priority-form" class="album-view-form">
+    <h:form id="priority-form" class="album-view-form priority-form">
         <div class="controls">
-            <label for="tab-views:priority-form:priority-number-input-wrapper_input"
-                   class="tooltip">
-                Choose priority enlarge threshold: (0-11):
-                <span class="tooltip-text">The limit from which photos are enlarged. (0 - all large, 11 - all small)</span>
-            </label>
-            <p:inputNumber id="priority-number-input-wrapper"
-                           value="#{tableAlbumsBean.importanceThreshold}"
-                           minValue="0"
-                           maxValue="11"
-                           decimalPlaces="0"
-                           styleClass="number-input-wrapper"
-                           modifyValueOnWheel="true"
-                           onkeypress="if (event.keyCode == 13) { return false; }">
-                <p:ajax process="@this" listener="#{tableAlbumsBean.sortAlbumPhotos()}" update="@form"/>
-            </p:inputNumber>
-            <p:slider for="priority-number-input-wrapper" step="1" minValue="0" maxValue="11"/>
+            <div class="control-block">
+                <label for="tab-views:priority-form:priority-number-input-wrapper_input"
+                       class="tooltip">
+                    Choose priority enlarge threshold: (0-11):
+                    <span class="tooltip-text">The limit from which photos are enlarged. (0 - all large, 11 - all small)</span>
+                </label>
+                <p:inputNumber id="priority-number-input-wrapper"
+                               value="#{tableAlbumsBean.importanceThreshold}"
+                               minValue="0"
+                               maxValue="11"
+                               decimalPlaces="0"
+                               styleClass="number-input-wrapper"
+                               modifyValueOnWheel="true"
+                               onkeypress="if (event.keyCode == 13) { return false; }">
+                    <p:ajax process="@this" listener="#{tableAlbumsBean.sortAlbumPhotos()}" update="@form"/>
+                </p:inputNumber>
+                <p:slider for="priority-number-input-wrapper" step="1" minValue="0" maxValue="11"/>
 
-            <label for="tab-views:priority-form:priority-number-exclude-wrapper_input" class="tooltip">
-                Choose ignored priority threshold: (0-10):
-                <span class="tooltip-text">The limit to which photos are ignored. (5 - photos with importance 4 or less will not be rendered)</span>
-            </label>
-            <p:inputNumber id="priority-number-exclude-wrapper"
-                           value="#{tableAlbumsBean.importanceIgnore}"
-                           minValue="0"
-                           maxValue="10"
-                           decimalPlaces="0"
-                           styleClass="number-input-wrapper"
-                           modifyValueOnWheel="true"
-                           onkeypress="if (event.keyCode == 13) { return false; }">
-                <p:ajax process="@this" listener="#{tableAlbumsBean.sortAlbumPhotos()}" update="@form"/>
-            </p:inputNumber>
-            <p:slider for="priority-number-exclude-wrapper" step="1" minValue="0" maxValue="10"/>
-            <h:commandButton class="delete"
-                             value="Reset"
-                             action="#{tableAlbumsBean.sortAlbumPhotos()}"
-                             rendered="#{tableAlbumsBean.importanceIgnore != null}">
-                <p:ajax process="@this" listener="#{tableAlbumsBean.setImportanceIgnore(null)}" update="@form"/>
-            </h:commandButton>
-
+            </div>
+            <div class="control-block">
+                <label for="tab-views:priority-form:priority-number-exclude-wrapper_input" class="tooltip">
+                    Choose ignored priority threshold: (0-10):
+                    <span class="tooltip-text">The limit to which photos are ignored. (5 - photos with importance 4 or less will not be rendered)</span>
+                </label>
+                <p:inputNumber id="priority-number-exclude-wrapper"
+                               value="#{tableAlbumsBean.importanceIgnore}"
+                               minValue="0"
+                               maxValue="10"
+                               decimalPlaces="0"
+                               styleClass="number-input-wrapper"
+                               modifyValueOnWheel="true"
+                               onkeypress="if (event.keyCode == 13) { return false; }">
+                    <p:ajax process="@this" listener="#{tableAlbumsBean.sortAlbumPhotos()}" update="@form"/>
+                </p:inputNumber>
+                <p:slider for="priority-number-exclude-wrapper" step="1" minValue="0" maxValue="10"/>
+                <h:commandButton class="delete"
+                                 value="Reset"
+                                 action="#{tableAlbumsBean.sortAlbumPhotos()}"
+                                 rendered="#{tableAlbumsBean.importanceIgnore != null}">
+                    <p:ajax process="@this" listener="#{tableAlbumsBean.setImportanceIgnore(null)}" update="@form"/>
+                </h:commandButton>
+            </div>
         </div>
 
         <h:panelGroup class="placeholder" rendered="#{tableAlbumsBean.iterator.current == null}">Album is empty.</h:panelGroup>
@@ -60,7 +63,10 @@
                             <a href="#{'documentfiles'.concat(albumphoto.photo.relativePathFromRoot)}" target="_blank">
                                 <h:graphicImage class="photo" 
                                                 value="#{'documentfiles'.concat(albumphoto.photo.pathToThumbail)}"
-                                                alt="#{albumphoto.photo.description}" />
+                                                alt="#{albumphoto.photo.description}" 
+                                                height="#{collection.lowImportance ? 110 : 330}"
+                                                width="#{(collection.lowImportance ? 110 : 330) * albumphoto.photo.ratio}"
+                                                />
                             </a>
                             <div class="photo-details" id="#{'detail_'.concat(albumphoto.photo.id)}">
                                 <h:panelGrid columns="1" 

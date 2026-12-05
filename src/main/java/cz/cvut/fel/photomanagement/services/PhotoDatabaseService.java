@@ -38,10 +38,14 @@ public class PhotoDatabaseService implements Serializable {
                 .getResultList();
     }
 
-    public void savePhoto(Photo photo) {
+    public Photo savePhoto(Photo photo) {
         Objects.requireNonNull(photo);
         try {
-            entityManager.persist(photo);
+            if (photo.getId() == null) {
+                entityManager.persist(photo);
+                return photo;
+            }
+            return entityManager.merge(photo);
         } catch (RuntimeException e) {
             throw new PersistenceException(e);
         }
