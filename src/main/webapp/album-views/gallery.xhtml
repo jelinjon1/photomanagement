@@ -26,6 +26,8 @@
                         <h:commandButton class="delete" value="Delete" rendered="#{request.isUserInRole('admin')}">
                             <p:ajax update="@form" listener="#{tableAlbumsBean.deletePhoto(albumphoto)}"/>
                         </h:commandButton>
+                        <p>#{albumphoto.photo.latitude}</p>
+                        <p>#{albumphoto.photo.longitude}</p>
                     </div>
                 </div>
             </ui:repeat>

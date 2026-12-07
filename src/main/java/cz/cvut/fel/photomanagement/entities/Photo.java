@@ -44,27 +44,26 @@ public class Photo implements Serializable {
     private LocalDateTime taken = LocalDateTime.now();
     private boolean selected = true;
     private Integer rating = null;
-
-    private double latitude;
-    private double longitude;
-
-//    private int height = 3712;
-//    private int width = 5568;
+    private Double latitude;
+    private Double longitude;
+    private Integer height;
+    private Integer width;
 
     public Photo() {
     }
 
     public double getRatio() {
-        int height = 3712;
-        int width = 5568;
         return width / (double) height;
     }
 
-    public Photo(String fileName, List<String> tags, String description, String localPath) {
+    public Photo(Long id, String fileName, String localPath, Double latitude, Double longitude, Integer height, Integer width) {
+        this.id = id;
         this.fileName = fileName;
-        this.tags = tags;
-        this.description = description;
         this.localPath = localPath;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.height = height;
+        this.width = width;
     }
 
     public Photo(String fileName, String localPath, LocalDateTime taken) {
@@ -152,7 +151,7 @@ public class Photo implements Serializable {
         this.localPath = localPath;
     }
 
-    public double getLatitude() {
+    public Double getLatitude() {
         return latitude;
     }
 
@@ -163,7 +162,7 @@ public class Photo implements Serializable {
         this.latitude = latitude;
     }
 
-    public double getLongitude() {
+    public Double getLongitude() {
         return longitude;
     }
 
@@ -172,6 +171,22 @@ public class Photo implements Serializable {
             throw new IllegalArgumentException("Longitude out of range " + longitude);
         }
         this.longitude = longitude;
+    }
+
+    public Integer getHeight() {
+        return height;
+    }
+
+    public void setHeight(Integer height) {
+        this.height = height;
+    }
+
+    public Integer getWidth() {
+        return width;
+    }
+
+    public void setWidth(Integer width) {
+        this.width = width;
     }
 
     @Override

@@ -2,10 +2,12 @@ package cz.cvut.fel.photomanagement.faces;
 
 import com.drew.imaging.ImageMetadataReader;
 import com.drew.imaging.ImageProcessingException;
+import com.drew.lang.GeoLocation;
 import com.drew.metadata.Metadata;
 import com.drew.metadata.MetadataException;
 import com.drew.metadata.exif.ExifIFD0Directory;
 import com.drew.metadata.exif.ExifSubIFDDirectory;
+import com.drew.metadata.exif.GpsDirectory;
 import com.drew.metadata.jpeg.JpegDirectory;
 import cz.cvut.fel.photomanagement.comparator.PhotoByDate;
 import cz.cvut.fel.photomanagement.comparator.PhotoByName;
@@ -47,12 +49,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import org.primefaces.model.file.UploadedFile;
 import org.primefaces.model.file.UploadedFiles;
 
@@ -142,8 +147,69 @@ public class CollectionPhotosBean implements Serializable {
                     )
             );
         }
-
         return new ListDataModel(breadcrumbs);
+    }
+
+    private Metadata readMetadata(File file) {
+        try {
+            return ImageMetadataReader.readMetadata(file);
+        } catch (ImageProcessingException | IOException ex) {
+            log.log(Level.WARNING, "Cannot read metadata of " + file, ex);
+            return null;
+        }
+    }
+
+    private void applyMetadata(Photo photo, File file, Metadata metadata) {
+        Integer width = null;
+        Integer height = null;
+
+        if (metadata != null) {
+            ExifSubIFDDirectory exif = metadata.getFirstDirectoryOfType(ExifSubIFDDirectory.class);
+            if (exif != null) {
+                width = exif.getInteger(ExifSubIFDDirectory.TAG_EXIF_IMAGE_WIDTH);
+                height = exif.getInteger(ExifSubIFDDirectory.TAG_EXIF_IMAGE_HEIGHT);
+            }
+
+            GpsDirectory gps = metadata.getFirstDirectoryOfType(GpsDirectory.class);
+            GeoLocation gl = gps != null ? gps.getGeoLocation() : null;
+            if (gl != null && !gl.isZero()) {
+                photo.setLatitude(gl.getLatitude());
+                photo.setLongitude(gl.getLongitude());
+                System.out.println(gl.getLatitude());
+                System.out.println(gl.getLongitude());
+            } else {
+                log.log(Level.INFO, "Cannot read geo location of {0}", file);
+            }
+        }
+
+        // fallback dimensions from the header
+        if (width == null || height == null) {
+            int[] size = readDimensions(file);
+            if (size != null) {
+                width = size[0];
+                height = size[1];
+            }
+        }
+        photo.setWidth(width);
+        photo.setHeight(height);
+    }
+
+    private int[] readDimensions(File file) {
+        try (ImageInputStream in = ImageIO.createImageInputStream(file)) {
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(in);
+            if (readers.hasNext()) {
+                ImageReader reader = readers.next();
+                try {
+                    reader.setInput(in);
+                    return new int[]{reader.getWidth(0), reader.getHeight(0)};
+                } finally {
+                    reader.dispose();
+                }
+            }
+        } catch (IOException ex) {
+            log.log(Level.WARNING, "Cannot read dimensions of " + file, ex);
+        }
+        return null;
     }
 
     public void loadFiles() {
@@ -184,22 +250,29 @@ public class CollectionPhotosBean implements Serializable {
         // for all loaded files
         for (File file : allFiles) {
             // verify a file is a photo before proceeding
-            if (file.isFile() && isPhoto(file)) {
-                // attemt to load photo data from the database
-                Photo photo = fileNameMap.get(file.getName());
+            if (!file.isFile() || !isPhoto(file)) {
+                continue;
+            }
+
+            // attemt to load photo data from the database
+            Photo photo = fileNameMap.get(file.getName());
+
+            if (photo == null || photo.getWidth() == null || photo.getHeight() == null
+                    || photo.getLatitude() == null || photo.getLongitude() == null) {
+                Metadata metadata = readMetadata(file);
 
                 if (photo == null) {
-                    photo = new Photo(file.getName(), filesPath, extractDate(file));
-                    photoDatabaseService.savePhoto(photo);
+                    photo = new Photo(file.getName(), filesPath, extractDate(file, metadata));
                 }
-                photosList.add(photo);
+                applyMetadata(photo, file, metadata);
+                photo = photoDatabaseService.savePhoto(photo);
+            }
+            photosList.add(photo);
 
-                // if current location is not inside the thumbnails direcotry, attempt to generate a thumbnail for
-                // the image (returns if thumbnails exists)
-                if (!locationIsThumbnailsDirectory) {
-                    final Long photoId = photo.getId();
-                    managedExecutor.submit(() -> generateThumbnail(file, photoId));
-                }
+            // if not not inside the thumbnails direcotry, generate a thumbnail
+            if (!locationIsThumbnailsDirectory) {
+                final Long photoId = photo.getId();
+                managedExecutor.submit(() -> generateThumbnail(file, photoId));
             }
         }
 
@@ -214,9 +287,9 @@ public class CollectionPhotosBean implements Serializable {
         photosDataModel = new ListDataModel<>(photosList);
     }
 
-    public LocalDateTime extractDate(File file) {
+    public LocalDateTime extractDate(File file, Metadata metadata) {
         try {
-            Metadata metadata = ImageMetadataReader.readMetadata(file);
+            // Metadata metadata = ImageMetadataReader.readMetadata(file);
             ExifSubIFDDirectory directory = metadata.getFirstDirectoryOfType(ExifSubIFDDirectory.class);
 
             if (directory != null) {
