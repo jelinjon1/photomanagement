@@ -169,8 +169,10 @@
         position: relative;
         z-index: 1;
         transition: z-index 0.8s;
+        --details-width: 220px;
+        --shift-x: 0px;
         
-        .photo-details {
+        .photo-details {            
             visibility: hidden;
             position: absolute;
             min-width: 200px;
@@ -184,38 +186,60 @@
             opacity: 0;
         }
         
+        &:hover .photo-details {
+            visibility: visible;
+            display: block;
+            opacity: 1;
+/*            @starting-style {
+                opacity: 0;
+            }*/
+
+            transform: translateX(0);
+            transition-delay: 0.6s;
+        }
         &:hover {
             z-index: 10;
-            .photo-details {
-                visibility: visible;
-                display: block;
-                opacity: 1;
-                transform: translateX(0);
-                transition-delay: 0.6s;
-            }
-            
         }
         
         &.low-importance {
-            .photo-details {
-                top: -50%;
-                left: 150%;
-                /*top: -100%;*/
-                /*left: 0;*/
-            }
-
             &:hover {
                 img {
                     z-index: 10;
-                    transform: scale(2);
+                    transform: translateX(var(--shift-x)) scale(2);
                 }
             }
+            .photo-details {
+                top: -50%;
+                /*left: 150%;*/
+                left: calc(150% + var(--shift-x));
+            }
+            &.open-left .photo-details {
+                left: auto;
+                /*right: 150%;*/
+                right: calc(150% - var(--shift-x));
+            }
+            &.open-below .photo-details {
+                top: 150%;
+                left: var(--shift-x);
+                right: auto;
+                max-width: calc(100vw - 20px);
+            }
         }
-        
+                
         &.high-importance {
             .photo-details {
                 top: 0;
                 left: 100%;
+            }
+            &.open-left .photo-details {
+                left: auto;
+                right: 100%;
+            }
+            &.open-below .photo-details {
+                top: 100%;
+                left: 0;
+                right: auto;
+                max-width: calc(100vw - 20px);
             }
         }
     }

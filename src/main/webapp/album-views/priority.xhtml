@@ -56,7 +56,6 @@
         <h:panelGroup class="placeholder" rendered="#{tableAlbumsBean.iterator.current == null}">Album is empty.</h:panelGroup>
         <div class="importance-gallery">
             <ui:repeat value="#{tableAlbumsBean.importanceCollections}" var="collection">
-                <!-- Low Importance Collection -->
                 <h:panelGroup class="low-importance-wrapper" rendered="#{collection.lowImportance}">
                     <ui:repeat value="#{collection.photos}" var="albumphoto">
                         <div class="photo-wrapper low-importance">
@@ -96,13 +95,15 @@
                     </ui:repeat>
                 </h:panelGroup>
 
-                <!-- High Importance Collection -->
                 <ui:repeat value="#{collection.photos}" var="albumphoto" rendered="#{!collection.lowImportance}">
                     <div class="photo-wrapper high-importance">
                         <a href="#{'documentfiles'.concat(albumphoto.photo.relativePathFromRoot)}" target="_blank">
-                            <h:graphicImage class="photo"
+                            <h:graphicImage class="photo" 
                                             value="#{'documentfiles'.concat(albumphoto.photo.pathToThumbail)}"
-                                            alt="#{albumphoto.photo.description}" />
+                                            alt="#{albumphoto.photo.description}" 
+                                            height="#{collection.lowImportance ? 110 : 330}"
+                                            width="#{(collection.lowImportance ? 110 : 330) * albumphoto.photo.ratio}"
+                                            />
                         </a>
                         <div class="photo-details" id="#{'detail_'.concat(albumphoto.photo.id)}">
                             <h:panelGrid columns="1" 
@@ -126,5 +127,8 @@
                 </ui:repeat>
             </ui:repeat>
         </div>
+        
+        <h:outputScript name="js/priority-detail-frame.js"/>
+        
     </h:form>
 </ui:composition>

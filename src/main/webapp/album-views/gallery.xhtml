@@ -15,9 +15,12 @@
 
                     <a href="#{'documentfiles'.concat(albumphoto.photo.relativePathFromRoot)}" target="_blank">
                         <h:graphicImage class="photo rating-#{albumphoto.photo.rating}" 
-                                        id="photo_#{photo.id}" 
-                                        value="#{'documentfiles'.concat(albumphoto.photo.pathToThumbail)}" 
-                                        alt="#{albumphoto.photo.description}" />
+                                        id="photo_#{photo.id}"
+                                        value="#{'documentfiles'.concat(albumphoto.photo.pathToThumbail)}"
+                                        alt="#{albumphoto.photo.description}" 
+                                        height="330"
+                                        width="#{330 * albumphoto.photo.ratio}"
+                                        />
                     </a>                            
 
                     <div class="photo-details" id="#{'detail_'.concat(albumphoto.photo.id)}">
@@ -26,8 +29,6 @@
                         <h:commandButton class="delete" value="Delete" rendered="#{request.isUserInRole('admin')}">
                             <p:ajax update="@form" listener="#{tableAlbumsBean.deletePhoto(albumphoto)}"/>
                         </h:commandButton>
-                        <p>#{albumphoto.photo.latitude}</p>
-                        <p>#{albumphoto.photo.longitude}</p>
                     </div>
                 </div>
             </ui:repeat>

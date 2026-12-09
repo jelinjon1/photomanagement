@@ -162,12 +162,28 @@ public class CollectionPhotosBean implements Serializable {
     private void applyMetadata(Photo photo, File file, Metadata metadata) {
         Integer width = null;
         Integer height = null;
+        int orientation = 1;
+
+        int[] size = readDimensions(file);
+        if (size != null) {
+            width = size[0];
+            height = size[1];
+        }
 
         if (metadata != null) {
-            ExifSubIFDDirectory exif = metadata.getFirstDirectoryOfType(ExifSubIFDDirectory.class);
-            if (exif != null) {
-                width = exif.getInteger(ExifSubIFDDirectory.TAG_EXIF_IMAGE_WIDTH);
-                height = exif.getInteger(ExifSubIFDDirectory.TAG_EXIF_IMAGE_HEIGHT);
+            if (width == null || height == null) {
+                ExifSubIFDDirectory exif = metadata.getFirstDirectoryOfType(ExifSubIFDDirectory.class);
+                if (exif != null) {
+                    width = exif.getInteger(ExifSubIFDDirectory.TAG_EXIF_IMAGE_WIDTH);
+                    height = exif.getInteger(ExifSubIFDDirectory.TAG_EXIF_IMAGE_HEIGHT);
+                }
+            }
+            ExifIFD0Directory ifd0 = metadata.getFirstDirectoryOfType(ExifIFD0Directory.class);
+            if (ifd0 != null && ifd0.containsTag(ExifIFD0Directory.TAG_ORIENTATION)) {
+                Integer o = ifd0.getInteger(ExifIFD0Directory.TAG_ORIENTATION);
+                if (o != null) {
+                    orientation = o;
+                }
             }
 
             GpsDirectory gps = metadata.getFirstDirectoryOfType(GpsDirectory.class);
@@ -175,21 +191,17 @@ public class CollectionPhotosBean implements Serializable {
             if (gl != null && !gl.isZero()) {
                 photo.setLatitude(gl.getLatitude());
                 photo.setLongitude(gl.getLongitude());
-                System.out.println(gl.getLatitude());
-                System.out.println(gl.getLongitude());
             } else {
-                log.log(Level.INFO, "Cannot read geo location of {0}", file);
+                log.log(Level.INFO, "No geo location of {0}", file);
             }
         }
 
-        // fallback dimensions from the header
-        if (width == null || height == null) {
-            int[] size = readDimensions(file);
-            if (size != null) {
-                width = size[0];
-                height = size[1];
-            }
+        if (width != null && height != null && orientation >= 5 && orientation <= 8) {
+            int temp = width;
+            width = height;
+            height = temp;
         }
+
         photo.setWidth(width);
         photo.setHeight(height);
     }
@@ -379,7 +391,7 @@ public class CollectionPhotosBean implements Serializable {
         try {
             orientation = exifIFD0Directory.getInt(ExifIFD0Directory.TAG_ORIENTATION);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            log.log(Level.INFO, "Cannot read orientation of {0}", imageFile);
         }
         int width = jpegDirectory.getImageWidth();
         int height = jpegDirectory.getImageHeight();
