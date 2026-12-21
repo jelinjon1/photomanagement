@@ -12,7 +12,8 @@
         <jakartaee>11.0.0</jakartaee>
     </properties>
     
-    <dependencies>
+    <dependencies>        
+        <!--db versioning-->
         <!-- https://mvnrepository.com/artifact/org.seleniumhq.selenium/selenium-java -->
         <dependency>
             <groupId>org.seleniumhq.selenium</groupId>
@@ -126,7 +127,12 @@
             <version>3.0.4</version>
             <scope>runtime</scope>
         </dependency>
-        
+        <dependency>
+            <groupId>org.liquibase</groupId>
+            <artifactId>liquibase-core</artifactId>
+            <version>4.32.0</version>
+            <type>jar</type>
+        </dependency>
     </dependencies>
     
     

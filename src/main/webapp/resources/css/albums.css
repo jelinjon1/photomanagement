@@ -190,10 +190,6 @@
             visibility: visible;
             display: block;
             opacity: 1;
-/*            @starting-style {
-                opacity: 0;
-            }*/
-
             transform: translateX(0);
             transition-delay: 0.6s;
         }
@@ -210,12 +206,10 @@
             }
             .photo-details {
                 top: -50%;
-                /*left: 150%;*/
                 left: calc(150% + var(--shift-x));
             }
             &.open-left .photo-details {
                 left: auto;
-                /*right: 150%;*/
                 right: calc(150% - var(--shift-x));
             }
             &.open-below .photo-details {

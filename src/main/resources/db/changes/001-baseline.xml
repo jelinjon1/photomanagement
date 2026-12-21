@@ -1,0 +1,68 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Jonáš (generated)" id="1797850874619-1">
+        <createTable tableName="album">
+            <column autoIncrement="true" name="id" startWith="2" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="album_pkey"/>
+            </column>
+            <column name="created" type="date"/>
+            <column name="description" type="VARCHAR(255)"/>
+            <column name="lastedited" type="date"/>
+            <column name="name" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Jonáš (generated)" id="1797850874619-2">
+        <createTable tableName="albumphoto">
+            <column autoIncrement="true" name="id" startWith="151" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="albumphoto_pkey"/>
+            </column>
+            <column name="importance" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="photo_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="album_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Jonáš (generated)" id="1797850874619-3">
+        <createTable tableName="photo">
+            <column autoIncrement="true" name="id" startWith="151" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="photo_pkey"/>
+            </column>
+            <column name="description" type="VARCHAR(255)"/>
+            <column name="filename" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="height" type="INTEGER"/>
+            <column name="latitude" type="FLOAT8"/>
+            <column name="localpath" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="longitude" type="FLOAT8"/>
+            <column name="rating" type="INTEGER"/>
+            <column name="selected" type="BOOLEAN"/>
+            <column name="taken" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="width" type="INTEGER"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Jonáš (generated)" id="1797850874619-4">
+        <createTable tableName="photo_tags">
+            <column name="photo_id" type="BIGINT"/>
+            <column name="tags" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Jonáš (generated)" id="1797850874619-5">
+        <addForeignKeyConstraint baseColumnNames="album_id" baseTableName="albumphoto" constraintName="fk_albumphoto_album_id" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="album" validate="true"/>
+    </changeSet>
+    <changeSet author="Jonáš (generated)" id="1797850874619-6">
+        <addForeignKeyConstraint baseColumnNames="photo_id" baseTableName="albumphoto" constraintName="fk_albumphoto_photo_id" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="photo" validate="true"/>
+    </changeSet>
+    <changeSet author="Jonáš (generated)" id="1797850874619-7">
+        <addForeignKeyConstraint baseColumnNames="photo_id" baseTableName="photo_tags" constraintName="fk_photo_tags_photo_id" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="photo" validate="true"/>
+    </changeSet>
+</databaseChangeLog>
