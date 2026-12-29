@@ -166,6 +166,75 @@
     box-sizing: border-box;
     
     .slideshow-form {
+        .photo-stack.instant .stack-photo {
+            transition: none !important;
+        }
+
+        .slideshow-settings {
+            position: fixed;
+            right: 1rem;
+            bottom: 1.5rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+
+        .settings-cog {
+            width: 20px;
+            height: 60px;
+            border: 0;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .settings-panel {
+            width: 260px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background-color: var(--secondary);
+            color: var(--secondary-foreground);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(8px);
+            transition: opacity 0.2s, transform 0.2s, visibility 0s linear 0.2s;
+
+            .importance-label{
+                /*TODO*/
+                display: flex;
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+            
+            label{
+                display: flex;
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            input[type="range"] {
+                width: 100%;
+            }
+        }
+
+        .settings-panel.open {
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        
+        
         .photo-stack {
             position: relative;
             width: min(90vw, 700px);
@@ -251,6 +320,7 @@
             button:disabled {
                 opacity: 0.4;
                 cursor: default;
+                color: var(--primary-foreground);
             }
         }
     }

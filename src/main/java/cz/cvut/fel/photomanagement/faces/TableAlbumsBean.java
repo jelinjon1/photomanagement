@@ -63,6 +63,10 @@ public class TableAlbumsBean implements Serializable {
     private int activeIndex = 0; //index v ramci rating view fotek v selected albu
     private static final Logger log = Logger.getLogger(TableAlbumsBean.class.getName());
 
+    private int importanceMin = 0;
+    private int importanceMax = 10;
+    private List<AlbumPhoto> slideshowPhotos = null; //cache for slideshow
+
     public TableAlbumsBean() {
     }
     
@@ -70,6 +74,19 @@ public class TableAlbumsBean implements Serializable {
     public void initDB() {
         refreshAlbums();
         photosDirectoryPath = fileLoader.getPhotosDirectoryPath();
+    }
+
+    public List<AlbumPhoto> getSlideshowPhotos() {
+        if (slideshowPhotos == null) {
+            applyImportanceFilter();
+        }
+        return slideshowPhotos;
+    }
+
+    public void applyImportanceFilter() {
+        slideshowPhotos = selectedAlbum.getPhotos().stream()
+                .filter(p -> p.getImportance() >= importanceMin && p.getImportance() <= importanceMax)
+                .collect(Collectors.toList());
     }
 
     public void rateCurrentPhoto() {
@@ -223,6 +240,7 @@ public class TableAlbumsBean implements Serializable {
             lastSelectedAlbumId = selectedAlbumId;
             this.iterator = new CyclicIterator(selectedAlbum.getPhotos());
             sortAlbumPhotos();
+            slideshowPhotos = null;
         }
     }
 
@@ -241,17 +259,20 @@ public class TableAlbumsBean implements Serializable {
 
     public void selectAlbum() {
         selectedAlbum = albumsDataModel.getRowData();
+        slideshowPhotos = null;
     }
 
     public void deleteAlbum() {
         deletingAlbumId = 0;
         selectedAlbum = albumsDataModel.getRowData();
+        slideshowPhotos = null;
         albumDatabaseService.deleteAlbum(selectedAlbum.getId());
         this.refreshAlbums();
     }
 
     public void clearSelectedAlbum() {
         selectedAlbum = null;
+        slideshowPhotos = null;
     }
 
     public Album getSelectedAlbum() {
@@ -260,6 +281,7 @@ public class TableAlbumsBean implements Serializable {
 
     public void setSelectedAlbum(Album selectedAlbum) {
         this.selectedAlbum = selectedAlbum;
+        slideshowPhotos = null;
     }
 
     public String getSelectedAlbumParameter() {
@@ -272,6 +294,7 @@ public class TableAlbumsBean implements Serializable {
 
     public String createAlbum() {
         this.selectedAlbum = null;
+        slideshowPhotos = null;
         return "albums-new.xhtml?faces-redirect=true";
     }
 
@@ -335,4 +358,19 @@ public class TableAlbumsBean implements Serializable {
         this.albumDatabaseService = albumDatabaseService;
     }
 
+    public int getImportanceMin() {
+        return importanceMin;
+    }
+
+    public void setImportanceMin(int importanceMin) {
+        this.importanceMin = importanceMin;
+    }
+
+    public int getImportanceMax() {
+        return importanceMax;
+    }
+
+    public void setImportanceMax(int importanceMax) {
+        this.importanceMax = importanceMax;
+    }
 }

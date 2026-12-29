@@ -10,14 +10,56 @@
     <label class="tooltip">
         Controls
         <div class="tooltip-text">
-            x / ESC - skip
-            1-5 - rate 1-5
+            f - enter fullscreen
             arrows left/right - go to previous/next
+            escape - close slideshow settings
         </div>
     </label>
 
     <div id="fullscreen-wrapper">
         <h:form id="slideshow-form" class="album-view-form slideshow-form">
+            <p:messages id="msgs" showDetail="true" />
+            
+            <div class="slideshow-settings">
+                <div id="settingsPanel" class="settings-panel">
+                    <label>
+                        <span>Seconds per photo: <output id="delayLabel"></output></span>
+                        <input type="range" id="delayInput" min="1" max="10" step="0.5" value="2.5"
+                               oninput="setDelay(this.value)" />
+                    </label>
+
+                    <label>
+                        <span>Photo tilt: <output id="tiltLabel"></output></span>
+                        <input type="range" id="tiltInput" min="0" max="12" step="0.5" value="4"
+                               oninput="setTilt(this.value)" />
+                    </label>
+
+                    <div>
+                        <h:inputHidden id="minImportance" value="#{tableAlbumsBean.importanceMin}" />
+                        <h:inputHidden id="maxImportance" value="#{tableAlbumsBean.importanceMax}" />
+                        <div class="importance-label">
+                            <h:outputText id="importanceDisplay" 
+                                          value="Importance #{tableAlbumsBean.importanceMin} – #{tableAlbumsBean.importanceMax}" />
+                            
+                            <p:slider for="minImportance,maxImportance" range="true"
+                                      minValue="0" maxValue="10" step="1"
+                                      display="importanceDisplay"
+                                      displayTemplate="Importance {min} – {max}">
+                                <p:ajax event="slideEnd"
+                                        process="@this minImportance maxImportance"
+                                        listener="#{tableAlbumsBean.applyImportanceFilter}"
+                                        update="photo-stack"
+                                        onstart="snapshotPosition()"
+                                        oncomplete="clearSnapshot()"
+                                        onerror="console.log('ajax error', arguments)" />
+                            </p:slider>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" id="settingsBtn" class="settings-cog"
+                        aria-expanded="false" onclick="toggleSettings();">⚙</button>
+            </div>
             <div class="slideshow-controls">
                 <button type="button" id="prevBtn" onclick="prevPhoto();">‹ Back</button>
                 <button type="button" id="autoBtn" onclick="toggleAuto();">▶ Auto</button>
@@ -25,17 +67,18 @@
                 <span id="photoCounter"></span>
                 <button type="button" id="resetBtn" onclick="initSlideshow();">Reset</button>
             </div>
-            <div class="photo-stack">
-                <ui:repeat value="#{tableAlbumsBean.selectedAlbum.photos}" var="photo" varStatus="status">
+            <h:panelGroup id="photo-stack" layout="block" styleClass="photo-stack">
+                <ui:repeat value="#{tableAlbumsBean.slideshowPhotos}" var="photo" varStatus="status">
                     <div class="stack-photo"
-                         data-index="#{status.index}">
+                         data-index="#{status.index}"
+                         data-photo-id="#{photo.id}">
 
                         <p:graphicImage value="#{'documentfiles'.concat(photo.photo.relativePathFromRoot)}" 
                                         alt="#{photo.photo.description}"/>
 
                     </div>
                 </ui:repeat>
-            </div>
+            </h:panelGroup>
             
         </h:form>
     </div>
