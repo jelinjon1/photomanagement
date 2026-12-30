@@ -6,6 +6,7 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
     <include file="db/changes/001-baseline.xml"/>
+    <include file="db/changes/002-added-user.xml"/>
 
 </databaseChangeLog>
 

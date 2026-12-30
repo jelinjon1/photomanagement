@@ -374,11 +374,11 @@ public class CollectionPhotosBean implements Serializable {
             ThumbnailWebSocket.sendThumbnailUpdate(photoId, thumbnailFilePath.toString());
 
         } catch (Exception | Error e) {
-            log.log(Level.SEVERE, "Album with the given id was not found.", e);
+            log.log(Level.SEVERE, "ERROR during generating thumbnail: ", e);
         }
     }
 
-    public static void rotateAndResize(File imageFile, Path thPath)
+    public void rotateAndResize(File imageFile, Path thPath)
             throws IOException, ImageProcessingException, MetadataException {
         BufferedImage originalImage = ImageIO.read(imageFile);
 
@@ -393,8 +393,22 @@ public class CollectionPhotosBean implements Serializable {
         } catch (Exception ex) {
             log.log(Level.INFO, "Cannot read orientation of {0}", imageFile);
         }
-        int width = jpegDirectory.getImageWidth();
-        int height = jpegDirectory.getImageHeight();
+
+        int width = 1600;
+        int height = 812;
+
+        int[] size = readDimensions(imageFile);
+        if (size != null) {
+            width = size[0];
+            height = size[1];
+        } else {
+            try {
+                width = jpegDirectory.getImageWidth();
+                height = jpegDirectory.getImageHeight();
+            } catch (Exception ex) {
+                log.log(Level.INFO, "Cannot read height and width of {0}", imageFile);
+            }
+        }
 
         double scale;
         int thumbnailWidth;
